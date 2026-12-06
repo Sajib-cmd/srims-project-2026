@@ -1,0 +1,31 @@
+model RentalAgreement {
+  agreementId     BigInt          @id @default(autoincrement()) @map("agreement_id") @db.UnsignedBigInt
+  tenancyId       BigInt          @map("tenancy_id") @db.UnsignedBigInt
+  agreementNumber String          @unique(map: "uq_agreement_number") @map("agreement_number") @db.VarChar(80)
+  startDate       DateTime        @map("start_date") @db.Date
+  endDate         DateTime?       @map("end_date") @db.Date
+  monthlyRent     Decimal         @map("monthly_rent") @db.Decimal(12, 2)
+  termsText       String?         @map("terms_text") @db.Text
+  documentPath    String?         @map("document_path") @db.VarChar(500)
+  agreementStatus AgreementStatus @default(DRAFT) @map("agreement_status")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamp(0)
+  tenancy         Tenancy         @relation(fields: [tenancyId], references: [tenancyId], onDelete: Cascade)
+  @@index([tenancyId], map: "idx_agreement_tenancy")
+  @@map("Rental_Agreements")
+}
+
+model RentPayment {
+  paymentId            BigInt        @id @default(autoincrement()) @map("payment_id") @db.UnsignedBigInt
+  tenancyId            BigInt        @map("tenancy_id") @db.UnsignedBigInt
+  paymentMonth         DateTime      @map("payment_month") @db.Date
+  amount               Decimal       @db.Decimal(12, 2)
+  paymentDate          DateTime?     @map("payment_date") @db.Date
+  paymentMethod        PaymentMethod @default(CASH) @map("payment_method")
+  transactionReference String?       @map("transaction_reference") @db.VarChar(120)
+  paymentStatus        PaymentStatus @default(PENDING) @map("payment_status")
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamp(0)
+  tenancy              Tenancy       @relation(fields: [tenancyId], references: [tenancyId], onDelete: Restrict)
+  @@unique([tenancyId, paymentMonth], map: "uq_rent_month")
+  @@index([paymentStatus, paymentMonth], map: "idx_rent_status_date")
+  @@map("Rent_Payments")
+}

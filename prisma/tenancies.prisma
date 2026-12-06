@@ -1,0 +1,19 @@
+model Tenancy {
+  tenancyId     BigInt          @id @default(autoincrement()) @map("tenancy_id") @db.UnsignedBigInt
+  tenantId      BigInt          @map("tenant_id") @db.UnsignedBigInt
+  unitId        BigInt          @map("unit_id") @db.UnsignedBigInt
+  startDate     DateTime        @map("start_date") @db.Date
+  endDate       DateTime?       @map("end_date") @db.Date
+  tenancyStatus TenancyStatus  @default(PENDING) @map("tenancy_status")
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt     DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+  tenant        Tenant          @relation(fields: [tenantId], references: [tenantId], onDelete: Restrict)
+  unit          Unit            @relation(fields: [unitId], references: [unitId], onDelete: Restrict)
+  agreements    RentalAgreement[]
+  payments      RentPayment[]
+  utilityBills  UtilityBill[]
+  complaints    Complaint[]
+  @@index([tenantId], map: "idx_tenancy_tenant")
+  @@index([unitId, tenancyStatus], map: "idx_tenancy_unit_status")
+  @@map("Tenancies")
+}

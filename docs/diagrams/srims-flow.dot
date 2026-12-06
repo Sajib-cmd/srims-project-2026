@@ -1,0 +1,22 @@
+digraph SRIMSFlow {
+  graph [rankdir=TB, splines=ortho, nodesep=0.35, ranksep=0.55, bgcolor="white", pad=0.25, fontname="Arial", label="SMART RENTAL INFORMATION & MANAGEMENT SYSTEM (SRIMS)\nSYSTEM FLOW DIAGRAM", labelloc=t, fontsize=18];
+  node [shape=box, style="rounded,filled", color="#31584d", fillcolor="#f1f5f1", fontname="Arial", fontsize=10, margin="0.18,0.12"];
+  edge [color="#7f9388", arrowsize=0.7, fontname="Arial", fontsize=9];
+  start [label="START\nOpen SRIMS", shape=oval, fillcolor="#dcebe1"];
+  login [label="Register / Login\nValidate email and password"];
+  auth [label="Authentication\nCreate secure session"];
+  role [label="Read account role", shape=diamond, fillcolor="#f6eee0"];
+  admin [label="ADMIN\nUser management\nVerification review\nProperty review\nComplaints and notices\nArea-wise reports / audit logs", fillcolor="#e9f0e5"];
+  landlord [label="LANDLORD\nRegister property and ownership\nManage units and tenants\nCreate tenancy and agreement\nRecord rent and utility bills", fillcolor="#e8f0f5"];
+  tenant [label="TENANT\nManage profile and verification\nView tenancy and rental history\nView agreement and payment records\nSubmit complaints", fillcolor="#f5edf1"];
+  db [label="CENTRAL MYSQL DATABASE\n16 interconnected relational tables", shape=cylinder, fillcolor="#e4eee8"];
+  audit [label="Record authorized activity\nUpdate rental information\nPrepare administrative summaries"];
+  end [label="END\nAuthorized information available", shape=oval, fillcolor="#dcebe1"];
+  start -> login -> auth -> role;
+  role -> admin [label="Admin"];
+  role -> landlord [label="Landlord"];
+  role -> tenant [label="Tenant"];
+  {rank=same; admin; landlord; tenant;}
+  admin -> db; landlord -> db; tenant -> db;
+  db -> audit -> end;
+}

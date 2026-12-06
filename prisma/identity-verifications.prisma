@@ -1,0 +1,15 @@
+model IdentityVerification {
+  verificationId     BigInt             @id @default(autoincrement()) @map("verification_id") @db.UnsignedBigInt
+  userId             BigInt             @map("user_id") @db.UnsignedBigInt
+  documentType       DocumentType       @default(NID) @map("document_type")
+  documentReference  String             @map("document_reference") @db.VarChar(255)
+  verificationStatus VerificationStatus @default(PENDING) @map("verification_status")
+  submittedAt        DateTime           @default(now()) @map("submitted_at") @db.Timestamp(0)
+  verifiedAt         DateTime?          @map("verified_at") @db.DateTime(0)
+  reviewedByAdminId  BigInt?            @map("reviewed_by_admin_id") @db.UnsignedBigInt
+  reviewNote         String?            @map("review_note") @db.VarChar(500)
+  user               User               @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  reviewer           Admin?             @relation("IdentityReviewer", fields: [reviewedByAdminId], references: [adminId], onDelete: SetNull)
+  @@index([userId, verificationStatus], map: "idx_identity_user_status")
+  @@map("Identity_Verifications")
+}

@@ -1,0 +1,14 @@
+model Complaint {
+  complaintId     BigInt          @id @default(autoincrement()) @map("complaint_id") @db.UnsignedBigInt
+  tenantId        BigInt          @map("tenant_id") @db.UnsignedBigInt
+  tenancyId       BigInt          @map("tenancy_id") @db.UnsignedBigInt
+  description     String          @db.Text
+  complaintStatus ComplaintStatus @default(SUBMITTED) @map("complaint_status")
+  adminNote       String?         @map("admin_note") @db.VarChar(500)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamp(0)
+  resolvedAt      DateTime?       @map("resolved_at") @db.DateTime(0)
+  tenant          Tenant          @relation(fields: [tenantId], references: [tenantId], onDelete: Restrict)
+  tenancy         Tenancy         @relation(fields: [tenancyId], references: [tenancyId], onDelete: Restrict)
+  @@index([complaintStatus, createdAt], map: "idx_complaint_status_date")
+  @@map("Complaints")
+}

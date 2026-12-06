@@ -1,0 +1,16 @@
+model Unit {
+  unitId     BigInt     @id @default(autoincrement()) @map("unit_id") @db.UnsignedBigInt
+  propertyId BigInt     @map("property_id") @db.UnsignedBigInt
+  unitNumber String     @map("unit_number") @db.VarChar(40)
+  floor      String?    @db.VarChar(30)
+  monthlyRent Decimal   @map("monthly_rent") @db.Decimal(12, 2)
+  bedrooms   Int        @default(1) @db.UnsignedTinyInt
+  bathrooms  Int        @default(1) @db.UnsignedTinyInt
+  unitStatus UnitStatus @default(AVAILABLE) @map("unit_status")
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamp(0)
+  property   Property   @relation(fields: [propertyId], references: [propertyId], onDelete: Cascade)
+  tenancies  Tenancy[]
+  @@unique([propertyId, unitNumber], map: "uq_unit_property_number")
+  @@index([unitStatus], map: "idx_units_status")
+  @@map("Units")
+}

@@ -1,0 +1,93 @@
+enum UserRole {
+  ADMIN
+  LANDLORD
+  TENANT
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum DocumentType {
+  NID
+  PASSPORT
+  OTHER
+}
+
+enum OtpStatus {
+  PENDING
+  VERIFIED
+  EXPIRED
+  FAILED
+}
+
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  BUILDING
+  ROOM
+  OTHER
+}
+
+enum UnitStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum TenancyStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum AgreementStatus {
+  DRAFT
+  ACTIVE
+  EXPIRED
+  TERMINATED
+}
+
+enum PaymentMethod {
+  CASH
+  BANK
+  MOBILE_FINANCIAL_SERVICE
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum BillType {
+  ELECTRICITY
+  GAS
+  WATER
+  INTERNET
+  OTHER
+}
+
+enum BillStatus {
+  UNPAID
+  PAID
+  OVERDUE
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  IN_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+enum NoticeAudience {
+  ALL
+  LANDLORD
+  TENANT
+}
