@@ -3,9 +3,9 @@ import cors from "cors";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import { createServer } from "http";
-import { router as appRouter } from "./modules/routes";
-import { errorHandler } from "./core/middleware/errorHandler";
-import { notFound } from "./core/middleware/notFound";
+import { router as appRouter } from "./routes";
+import { errorHandler } from "../core/middleware/errorHandler";
+import { notFound } from "../core/middleware/notFound";
 
 dotenv.config();
 

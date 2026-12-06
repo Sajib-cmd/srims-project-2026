@@ -1,7 +1,7 @@
-import { prisma } from "../../core/utils/db";
+import { prisma } from "../core/utils/db";
 import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
-import { AppError } from "../../core/error/AppError";
+import { AppError } from "../core/error/AppError";
 import type { RegisterDTO, LoginDTO } from "./interface";
 
 const COOKIE_NAME = "srims_session";

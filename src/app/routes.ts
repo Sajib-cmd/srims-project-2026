@@ -1,8 +1,8 @@
 import { Router } from "express";
-import authRoutes from "./auth/route";
-import otpRoutes from "./otp/route";
-import profileRoutes from "./profile/route";
-import resourcesRoutes from "./resources/route";
+import authRoutes from "../modules/auth/route";
+import otpRoutes from "../modules/otp/route";
+import profileRoutes from "../modules/profile/route";
+import resourcesRoutes from "../modules/resources/route";
 
 // Register all module routes
 export const router = Router();
