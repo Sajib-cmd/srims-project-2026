@@ -1,12 +1,12 @@
 import { Router } from "express";
 import { randomInt } from "node:crypto";
 import bcrypt from "bcryptjs";
-import { prisma } from "../core/utils/db";
-import { catchAsync } from "../core/utils/catchAsync";
-import { sendResponse } from "../core/utils/sendResponse";
-import { otpVerifySchema } from "../auth/schema";
-import { AppError } from "../core/error/AppError";
-import { authenticate } from "../core/middleware/auth";
+import { prisma } from "../../app/core/utils/db";
+import { catchAsync } from "../../app/core/utils/catchAsync";
+import { sendResponse } from "../../app/core/utils/sendResponse";
+import { otpVerifySchema } from "../auth/validation";
+import { AppError } from "../../app/core/error/AppError";
+import { authenticate } from "../../app/core/middleware/auth";
 import { addAuditLog } from "../auth/service";
 
 const router = Router();

@@ -1,113 +1,48 @@
 # SRIMS — Smart Rental Information & Management System
 
-A full-stack academic DBMS project for centralized rental information management in urban areas of Bangladesh.
+SRIMS is a rental-management application for landlords, tenants, and administrators. It combines a Next.js web interface, API routes, and a MySQL-backed data model for rental properties and tenancies.
 
-## Technology stack
+## Technology Stack
 
-- **MySQL 8** — relational database containing the 16 core SRIMS tables.
-- **Prisma ORM 7** — schema definition, generated Prisma Client, model-based CRUD, and database migrations.
-- **Prisma MySQL/MariaDB driver adapter** — MySQL connectivity through `@prisma/adapter-mariadb`.
-- **Node.js 22** — server-side JavaScript runtime.
-- **Next.js 16 App Router + JavaScript/React** — web application and server-side Route Handler APIs.
-- **Vercel** — hosting and deployment for the Next.js application.
-- **Postman** — API request testing; the collection and local environment are provided under `postman/`.
-- **bcryptjs + jose** — password hashing and signed HTTP-only session cookies.
+| Area | Technology |
+| --- | --- |
+| Runtime | Node.js 22 |
+| Web application | Next.js 16 App Router, React 19, JavaScript |
+| Backend services | Express 5, TypeScript |
+| Database | MySQL 8 |
+| ORM | Prisma 7 with the MariaDB driver adapter |
+| Validation | Zod |
+| Authentication | bcryptjs and jose; signed HTTP-only session cookies |
+| API testing | Postman |
+| Web deployment | Vercel |
 
-Prisma 7 configures the database URL in `prisma.config.js` and uses a driver adapter for MySQL/MariaDB. The Prisma schema maps to the existing 16 table names. Common authentication and audit operations use Prisma model delegates. Existing complex join/report queries use Prisma Client's parameterized raw-query APIs to preserve the role-scoped SQL logic.
+The Prisma schema maps the application's models to the SRIMS table names. Database access uses Prisma Client, including parameterized raw queries for reporting and other multi-table queries.
 
-## Implemented modules
+## Quick Start
 
-### Public and account features
-- Project landing page.
-- Landlord and tenant self-registration.
-- Login and logout with a signed, HTTP-only, SameSite session cookie.
-- Admin account creation through a separate seed script; public registration cannot create an admin.
-- Role-based workspace and access checks.
-- Tenant and landlord profile management.
+**Prerequisites:** Node.js 22, npm, and a reachable MySQL 8 database (or compatible MySQL service). Postman is optional and used for API testing.
 
-### Central administration
-- User account listing and activation/deactivation.
-- Identity verification review.
-- Property verification review.
-- Complaint status management.
-- Notice publication for all users, landlords, or tenants.
-- Area-wise property, unit, and active tenancy summary.
-- Audit-log monitoring.
+Run these commands from the repository root in PowerShell.
 
-### Landlord
-- Property registration and ownership record creation.
-- Property unit management.
-- Tenant tenancy creation by the tenant's registered email.
-- Automatic rental-agreement database record on tenancy creation.
-- Monthly rent payment recording and status updates.
-- Utility bill recording and status updates.
-- Viewing complaints associated with managed properties.
+### 1. Create the database
 
-### Tenant
-- Profile management.
-- Viewing verified property and available units.
-- Viewing current and previous tenancy records.
-- Viewing rental agreement, rent payment, utility bill, and notice records.
-- Identity verification request submission.
-- Complaint submission for an active tenancy.
-
-## Database structure
-
-The Prisma schema and SQL migration define exactly the 16 core tables from the SRIMS proposal:
-
-1. `Users`
-2. `Admins`
-3. `Landlords`
-4. `Tenants`
-5. `Identity_Verifications`
-6. `OTP_Challenges`
-7. `Properties`
-8. `Property_Ownership`
-9. `Units`
-10. `Tenancies`
-11. `Rental_Agreements`
-12. `Rent_Payments`
-13. `Utility_Bills`
-14. `Complaints`
-15. `Notices`
-16. `Audit_Logs`
-
-The system preserves prior tenancy records when a tenancy is completed. The tenancy creation API locks the selected unit in a transaction and checks for an overlapping pending/active tenancy before creating a new occupancy record.
-
-Prisma files:
-- `prisma/schema.prisma` — model/field mapping for all 16 tables.
-- `prisma/migrations/20261123190000_init/migration.sql` — initial MySQL migration.
-- `prisma.config.js` — Prisma CLI configuration.
-- `database/schema.sql` — standalone SQL schema reference for manual inspection/import.
-
-## Run locally (Windows)
-
-### 1. Install prerequisites
-
-- Node.js 22 LTS
-- MySQL Server 8.x (or a compatible MySQL service)
-- MySQL Workbench (optional, for database administration)
-- Postman (for API testing)
-
-### 2. Create an empty MySQL database
-
-Start MySQL and run this once in MySQL Workbench or the MySQL command line:
+Create an empty database using MySQL Workbench or the MySQL command line:
 
 ```sql
 CREATE DATABASE srims CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Do not import `database/schema.sql` when you plan to run the Prisma migration below. The migration creates the 16 application tables.
+The Prisma migration creates the application tables. Do not import `database/schema.sql` as well when using migrations.
 
-### 3. Configure the local environment
+### 2. Configure environment variables
 
-Copy `.env.example` to `.env` in the project root. On Windows PowerShell:
+Copy the example file and edit `.env`:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Edit `.env` and set the database URL and session secret:
+Set the connection string and a unique session secret:
 
 ```env
 DATABASE_URL="mysql://root:YOUR_PASSWORD@127.0.0.1:3306/srims"
@@ -116,17 +51,15 @@ DB_SSL=false
 SESSION_SECRET="replace-with-a-random-secret-at-least-32-characters"
 ```
 
-For a MySQL account with no password, use `mysql://root:@127.0.0.1:3306/srims`. URL-encode special characters in the username or password (for example, `@` becomes `%40`). Never commit `.env` or `.env.local`. The `.env.example` file is safe to commit because it contains placeholders only.
+For a local MySQL account without a password, use `mysql://root:@127.0.0.1:3306/srims`. URL-encode special characters in credentials. Keep `.env` and `.env.local` private; `.env.example` contains placeholders.
 
-Generate a local session secret with:
+Generate a session secret with:
 
 ```powershell
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-### 4. Install packages, validate, and apply the Prisma migration
-
-Run from the `srims` project folder:
+### 3. Install dependencies and apply migrations
 
 ```powershell
 npm install
@@ -134,27 +67,15 @@ npm run db:validate
 npm run db:setup
 ```
 
-`npm install` runs Prisma Client generation through the `postinstall` script. `npm run db:setup` applies the committed initial Prisma migration and checks the database tables.
-
-For future schema changes during development, update `prisma/schema.prisma` and run:
+Installing dependencies runs Prisma Client generation through `postinstall`. `db:setup` applies committed migrations to the configured database. For development schema changes, edit `prisma/schema.prisma`, then create and apply a migration:
 
 ```powershell
 npm run db:migrate:dev -- --name describe_your_change
 ```
 
-Commit the generated migration folder together with the updated Prisma schema. Deployment uses `npm run db:migrate:deploy`.
+### 4. Create an administrator
 
-### 5. Start the website
-
-```powershell
-npm run dev
-```
-
-Open `http://localhost:3000`.
-
-### 6. Create the first administrator
-
-In PowerShell, set admin details for the current terminal session and run the seed script:
+Set the initial administrator details for the current PowerShell session, then run the seed script:
 
 ```powershell
 $env:ADMIN_NAME="SRIMS Administrator"
@@ -163,65 +84,130 @@ $env:ADMIN_PASSWORD="Use-A-Strong-Unique-Password"
 npm run seed:admin
 ```
 
-Do not use example credentials for a public deployment. The admin password must be at least 12 characters. Sign in through `/login`.
+The password must contain at least 12 characters. Use your own credentials and do not commit them.
 
-## Deploy to Vercel
-
-Vercel hosts the Next.js app. The MySQL database must be hosted separately and be reachable from Vercel over the network; do not use `localhost` in the production `DATABASE_URL`. Choose a MySQL host that supports external connections, TLS if required, and an appropriate connection limit.
-
-1. Push the complete project folder to a GitHub repository. Do not include `.env`, `.env.local`, `node_modules`, or generated secrets.
-2. Sign in to Vercel and choose **Add New → Project**; import the GitHub repository.
-3. Set the project root directory to `srims` if the repository contains the parent directory, or leave it as `.` if the SRIMS files are at repository root.
-4. Select Node.js 22 in Project Settings if Vercel asks for the Node.js version.
-5. In **Project → Settings → Environment Variables**, add:
-   - `DATABASE_URL` — connection string for the hosted MySQL database.
-   - `SESSION_SECRET` — a new random string of at least 32 characters.
-   - `DB_CONNECTION_LIMIT` — start with `2` or `3`, subject to the database provider's connection limits.
-   - `DB_SSL` — set to `true` only when the database provider requires TLS and its certificate setup is compatible with the adapter; otherwise set `false`.
-6. Deploy. The `postinstall` and build scripts generate Prisma Client; the app is built with `npm run build`.
-7. Apply the production database migration from a trusted terminal with the production `DATABASE_URL` configured:
+### 5. Start the application
 
 ```powershell
-npm run db:migrate:deploy
+npm run dev
 ```
 
-Do not run development migration commands against production. After the migration succeeds, create the first admin using the production environment and `npm run seed:admin`, then test the deployed domain.
+Open [http://localhost:3000](http://localhost:3000).
 
-8. Re-deploy after changing environment variables. Add the Vercel deployment URL to Postman's `baseUrl` environment variable.
+## Environment Variables
 
-The Vercel deployment is not complete until the external MySQL host, environment variables, migration, admin account, and live API tests have all been verified. If the database host requires IP allowlisting, confirm that its network-access policy is compatible with your Vercel plan and outbound networking configuration before choosing it.
+| Variable | Purpose | Example |
+| --- | --- | --- |
+| `DATABASE_URL` | MySQL connection URL used by Prisma | `mysql://root:password@127.0.0.1:3306/srims` |
+| `DB_CONNECTION_LIMIT` | Maximum connections in the database pool | `3` |
+| `DB_SSL` | Enable the adapter's SSL connection option when required by the database host | `false` |
+| `SESSION_SECRET` | Secret used to sign session cookies; use a random value of at least 32 characters | generated secret |
 
-## API testing with Postman
+The admin seed script also requires `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in its process environment. Set these only when creating the first administrator.
 
-Import these files from `postman/` into Postman:
+## Scripts
 
-- `SRIMS.postman_collection.json`
-- `SRIMS.postman_environment.json`
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run dev:backend` | Run the Express server in watch mode |
+| `npm run build` | Generate Prisma Client, bundle the Express server, and build Next.js |
+| `npm run build:frontend` | Build the Next.js application |
+| `npm run build:backend` | Bundle the Express server into `dist/` |
+| `npm run start` | Start the built Next.js application |
+| `npm run server:start` | Start the bundled Express server from `dist/index.js` |
+| `npm run lint` | Run ESLint |
+| `npm run db:generate` | Generate Prisma Client |
+| `npm run db:validate` | Validate the Prisma schema |
+| `npm run db:check` | Check the configured database connection |
+| `npm run db:migrate:dev -- --name <name>` | Create and apply a development migration |
+| `npm run db:migrate:deploy` | Apply committed migrations to the target database |
+| `npm run seed:admin` | Create the initial administrator account |
 
-Select **SRIMS Local Environment** and keep Postman's cookie jar enabled. SRIMS authentication uses an HTTP-only `srims_session` cookie; it does not use a Bearer token. The collection includes authentication, profile, property, unit, tenancy, agreement, payment, utility-bill, complaint, notice, verification, area-report, audit-log, user-management, and OTP requests.
+## Project Structure
 
-Recommended test order, role by role, is documented in `postman/README.md`. Update the environment's `adminEmail` and `adminPassword` after creating an administrator. The collection stores returned record IDs in environment variables for later requests.
+```text
+database/
+└── schema.sql                 # Standalone SQL schema reference
+docs/
+├── TEST-PLAN.md               # Project test plan
+└── diagrams/                  # ERD and workflow diagrams
+frontend/
+├── app/                       # Pages and Next.js API route handlers
+├── components/                # Shared interface components
+└── lib/                       # Frontend server helpers
+generated/prisma/              # Generated Prisma Client; do not edit
+postman/                       # API collection and local environment
+prisma/
+├── schema.prisma              # Prisma models and mappings
+└── migrations/                # Database migrations
+scripts/                       # Database checks and admin utilities
+src/
+├── app/core/                  # Shared Express middleware and utilities
+├── modules/                   # Express feature routes and services
+├── server/index.ts            # Express server entry point
+└── types/                     # Shared TypeScript declarations
+next.config.mjs                # Next.js configuration
+prisma.config.js               # Prisma CLI configuration
+tsup.config.ts                 # Express bundle configuration
+```
 
-## Suggested demonstration sequence
+Prisma generates the client under `generated/prisma/` from `prisma/schema.prisma`. That directory is build output: regenerate it with `npm run db:generate` instead of editing its files.
 
-1. Create a Landlord account and a Tenant account from `/register`.
-2. Sign in as Landlord and register a property.
-3. Sign in as Admin and approve the property in **Properties**.
-4. Sign in as Landlord, add one or more units, then create a tenancy using the Tenant's registered email and the unit ID.
-5. Open **Agreements** to inspect the agreement record created for the tenancy.
-6. Record monthly rent and utility bills as Landlord.
-7. Sign in as Tenant to view tenancy, agreement, rent, and utility records; submit a complaint.
-8. Sign in as Admin to review the complaint and identity requests, publish notices, view area-wise reports, and inspect audit logs.
+## Database
 
-## Important deployment and integration notes
+The Prisma schema and initial migration describe these 16 application tables:
 
-- Phone OTP challenge recording and verification are implemented for local development: the generated code is printed only in the Node.js server terminal and expires after five minutes. **No SMS is sent.** Production OTP requests are disabled until an approved SMS provider and credentials are integrated.
-- NID verification is represented as a request/reference and an administrator review status. This project does not connect to a government NID verification API. Do not store raw NID scans or full NID numbers in a public field; use a controlled document-storage integration and appropriate consent/security controls if needed.
-- Rental agreement metadata is stored in MySQL. File upload / digital signature integration is not configured.
-- The system does not process online money transfers. Landlords record payment method, reference, date, and status.
-- A deployed Vercel app requires a reachable external MySQL service. Keep the database region reasonably close to the Vercel function region and keep the connection pool small for serverless execution.
-- A Vercel deployment does not itself prove that the database/API workflow works. Run the Postman collection against local and production URLs and record actual results before the academic demonstration.
+`Users`, `Admins`, `Landlords`, `Tenants`, `Identity_Verifications`, `OTP_Challenges`, `Properties`, `Property_Ownership`, `Units`, `Tenancies`, `Rental_Agreements`, `Rent_Payments`, `Utility_Bills`, `Complaints`, `Notices`, and `Audit_Logs`.
 
-## Current validation status
+Key database files:
 
-The Prisma schema, migration, package configuration, Prisma Client integration, and Postman collection are prepared. This workspace has no reachable MySQL database and cannot access the npm registry, so Prisma Client generation, migration execution, application build, and live Postman requests have **not** been run here. Run the commands above on your Windows computer with network access and MySQL configured. Treat the app as unverified until those checks pass.
+- `prisma/schema.prisma` — model and field mappings.
+- `prisma/migrations/20261123190000_init/migration.sql` — initial MySQL migration.
+- `prisma.config.js` — schema, migration, and datasource configuration.
+- `database/schema.sql` — standalone schema reference for manual inspection or import.
+
+The tenancy workflow preserves completed tenancy records. When creating a tenancy, the application checks for overlapping pending or active occupancy before assigning a unit.
+
+## Application Features
+
+| Role | Main capabilities |
+| --- | --- |
+| Tenant | Browse verified properties and available units; manage profile; view tenancy, agreement, payment, utility, and notice records; submit identity verification requests and tenancy complaints |
+| Landlord | Register properties and units; create tenant tenancies; record rent and utility bills; view complaints for managed properties |
+| Administrator | Manage accounts; review identity and property verification; manage complaints and notices; view area summaries and audit logs |
+
+Public registration is limited to landlord and tenant accounts. Administrator creation is handled separately by the seed script.
+
+## Authentication and API Testing
+
+Sessions use a signed, HTTP-only `srims_session` cookie. The API does not use a Bearer token. Keep Postman's cookie jar enabled so the session cookie is retained between requests.
+
+Import `postman/SRIMS.postman_collection.json` and `postman/SRIMS.postman_environment.json`, then select **SRIMS Local Environment**. The recommended, role-aware request order is in [postman/README.md](postman/README.md). Update the environment's admin credentials after creating an administrator.
+
+OTP is available for local development: the code is printed in the Node.js server terminal and expires after five minutes. SMS delivery is not configured; production OTP requests remain disabled until an SMS provider is integrated.
+
+## Deployment
+
+Vercel hosts the Next.js application; the MySQL database must be hosted separately and reachable from the deployment. Do not use `localhost` in the production `DATABASE_URL`.
+
+1. Import the repository into Vercel and use the repository root as the project root.
+2. Select Node.js 22 if the runtime version is requested.
+3. Configure `DATABASE_URL`, `SESSION_SECRET`, `DB_CONNECTION_LIMIT`, and `DB_SSL` in the Vercel environment settings. Use a newly generated session secret and database-host-specific connection settings.
+4. Build with `npm run build`. The build script generates Prisma Client and builds both the Express bundle and Next.js application.
+5. From a trusted terminal configured with the production database URL, apply migrations:
+
+   ```powershell
+   npm run db:migrate:deploy
+   ```
+
+6. Create the initial administrator using the production environment, then test the deployed application and API with Postman.
+
+Do not run development migrations against production. Confirm that the database provider's network access, TLS configuration, and connection limits are compatible with the deployment.
+
+## Integration Notes
+
+- Identity verification records support an administrator review workflow; there is no connection to a government identity-verification service.
+- Rental agreements are stored as database records. File upload and digital signature integrations are not configured.
+- The application records rent payments but does not transfer money online.
+- Run the database migration and the Postman workflows against the configured environment before relying on a deployment or using it for a demonstration.

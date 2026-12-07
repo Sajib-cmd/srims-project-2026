@@ -1,7 +1,8 @@
 import { Router } from "express";
-import { catchAsync } from "../core/utils/catchAsync";
-import { sendResponse, registerSchema, loginSchema } from "./schema";
-import { authenticate } from "../core/middleware/auth";
+import { catchAsync } from "../../app/core/utils/catchAsync";
+import { sendResponse } from "../../app/core/utils/sendResponse";
+import { authenticate } from "../../app/core/middleware/auth";
+import { loginSchema, registerSchema } from "./validation";
 import * as AuthService from "./service";
 
 const router = Router();

@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { prisma } from '../lib/db.js';
+import { prisma } from '../src/app/core/utils/db';
 
 const requiredTables = [
   'Users', 'Admins', 'Landlords', 'Tenants', 'Identity_Verifications',

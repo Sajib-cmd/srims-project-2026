@@ -18,6 +18,17 @@ function statusClass(value) {
   return 'badge-neutral';
 }
 
+async function fetchResourceData(type) {
+  const [meResponse, response] = await Promise.all([
+    fetch('/api/auth/me'),
+    fetch(`/api/resources?type=${encodeURIComponent(type)}`),
+  ]);
+  const me = await meResponse.json();
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Unable to load records.');
+  return { user: me.user || null, rows: data.data || [] };
+}
+
 export default function ResourceManager({
   type, title, description, fields = [], columns = [], idKey = 'id', createRoles = [], actionField = null, actionRoles = [], emptyText = 'No records found.',
 }) {
@@ -33,17 +44,33 @@ export default function ResourceManager({
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [meResponse, response] = await Promise.all([fetch('/api/auth/me'), fetch(`/api/resources?type=${encodeURIComponent(type)}`)]);
-      const me = await meResponse.json();
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Unable to load records.');
-      setUser(me.user || null);
-      setRows(data.data || []);
+      const { user: loadedUser, rows: loadedRows } = await fetchResourceData(type);
+      setUser(loadedUser);
+      setRows(loadedRows);
     } catch (error) { setNotice({ kind: 'error', text: error.message }); }
     finally { setLoading(false); }
   }, [type]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+
+    fetchResourceData(type)
+      .then(({ user: loadedUser, rows: loadedRows }) => {
+        if (!active) return;
+        setUser(loadedUser);
+        setRows(loadedRows);
+      })
+      .catch((error) => {
+        if (active) setNotice({ kind: 'error', text: error.message });
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [type]);
 
   function updateField(name, value) { setValues((old) => ({ ...old, [name]: value })); }
 

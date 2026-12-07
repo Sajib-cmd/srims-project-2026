@@ -1,9 +1,9 @@
 import { Router } from "express";
-import { prisma } from "../core/utils/db";
-import { catchAsync } from "../core/utils/catchAsync";
-import { sendResponse } from "../core/utils/sendResponse";
-import { authenticate } from "../core/middleware/auth";
-import { AppError } from "../core/error/AppError";
+import { prisma } from "../../app/core/utils/db";
+import { catchAsync } from "../../app/core/utils/catchAsync";
+import { sendResponse } from "../../app/core/utils/sendResponse";
+import { authenticate } from "../../app/core/middleware/auth";
+import { AppError } from "../../app/core/error/AppError";
 
 const router = Router();
 

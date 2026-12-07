@@ -9265,7 +9265,7 @@ __export(query_compiler_fast_bg_mysql_exports, {
   __wbg___wbindgen_is_undefined_2d472862bd29a478: () => k,
   __wbg___wbindgen_jsval_loose_eq_b664b38a2f582147: () => W,
   __wbg___wbindgen_number_get_a20bf9b85341449d: () => V,
-  __wbg___wbindgen_string_get_e4f06c90489ad01b: () => z2,
+  __wbg___wbindgen_string_get_e4f06c90489ad01b: () => z,
   __wbg___wbindgen_throw_b855445ff6a94295: () => L,
   __wbg_entries_e171b586f8f6bdbf: () => P,
   __wbg_getTime_14776bfb48a1bff9: () => Q,
@@ -9407,7 +9407,7 @@ function V(e, t) {
   const n = t, _ = typeof n == "number" ? n : void 0;
   u().setFloat64(e + 8 * 1, x(_) ? 0 : _, true), u().setInt32(e + 4 * 0, !x(_), true);
 }
-function z2(e, t) {
+function z(e, t) {
   const n = t, _ = typeof n == "string" ? n : void 0;
   var r = x(_) ? 0 : l(_, o.__wbindgen_malloc, o.__wbindgen_realloc), s = f;
   u().setInt32(e + 4 * 1, s, true), u().setInt32(e + 4 * 0, r, true);
@@ -9564,17 +9564,19 @@ var init_query_compiler_fast_bg_mysql_wasm_base64 = __esm({
   }
 });
 
+// src/server/index.ts
+import "dotenv/config";
+
 // src/app/app.ts
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import { createServer } from "http";
 
-// src/app/modules/routes.ts
+// src/app/routes.ts
 import { Router as Router5 } from "express";
 
-// src/app/modules/auth/controller.ts
+// src/modules/auth/controller.ts
 import { Router } from "express";
 
 // src/app/core/utils/catchAsync.ts
@@ -9584,8 +9586,7 @@ var catchAsync = (fn) => {
   };
 };
 
-// src/app/modules/auth/schema.ts
-import { z } from "zod";
+// src/app/core/utils/sendResponse.ts
 var sendResponse = (res, data) => {
   res.status(data.statusCode).json({
     status: data.success,
@@ -9594,27 +9595,12 @@ var sendResponse = (res, data) => {
     meta: data.meta
   });
 };
-var registerSchema = z.object({
-  fullName: z.string().min(2).max(150),
-  email: z.string().email().max(190),
-  phone: z.string().min(8).max(25).optional(),
-  password: z.string().min(8).max(255),
-  role: z.enum(["ADMIN", "LANDLORD", "TENANT"])
-});
-var loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1)
-});
-var otpRequestSchema = z.object({
-  phone: z.string().min(8).max(25)
-});
-var otpVerifySchema = z.object({
-  phone: z.string().min(8).max(25),
-  otp: z.string().length(6)
-});
 
 // src/app/core/middleware/auth.ts
 import { jwtVerify } from "jose";
+
+// src/app/core/utils/db.ts
+import "dotenv/config";
 
 // generated/prisma/client.ts
 import * as path from "path";
@@ -9683,7 +9669,10 @@ var PrismaClient = getPrismaClientClass();
 // src/app/core/utils/db.ts
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 var globalForPrisma = globalThis;
-var databaseUrl = process.env.DATABASE_URL || "mysql://root:root@127.0.0.1:3306/srims";
+var databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL must be configured.");
+}
 var adapter = new PrismaMariaDb(databaseUrl);
 var prisma = globalForPrisma.prisma ?? new PrismaClient({
   adapter
@@ -9750,7 +9739,28 @@ var authenticate = async (req, res, next) => {
   }
 };
 
-// src/app/modules/auth/service.ts
+// src/modules/auth/validation.ts
+import { z as z2 } from "zod";
+var registerSchema = z2.object({
+  fullName: z2.string().min(2).max(150),
+  email: z2.string().email().max(190),
+  phone: z2.string().min(8).max(25).optional(),
+  password: z2.string().min(8).max(255),
+  role: z2.enum(["ADMIN", "LANDLORD", "TENANT"])
+});
+var loginSchema = z2.object({
+  email: z2.string().email(),
+  password: z2.string().min(1)
+});
+var otpRequestSchema = z2.object({
+  phone: z2.string().min(8).max(25)
+});
+var otpVerifySchema = z2.object({
+  phone: z2.string().min(8).max(25),
+  otp: z2.string().length(6)
+});
+
+// src/modules/auth/service.ts
 import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
 var COOKIE_NAME = "srims_session";
@@ -9856,7 +9866,7 @@ async function loginUser(data) {
   return { user, token, cookieName: COOKIE_NAME, maxAge: SESSION_SECONDS * 1e3 };
 }
 
-// src/app/modules/auth/controller.ts
+// src/modules/auth/controller.ts
 var router = Router();
 router.post(
   "/register",
@@ -9925,25 +9935,13 @@ router.get(
 );
 var controller_default = router;
 
-// src/app/modules/auth/route.ts
+// src/modules/auth/route.ts
 var route_default = controller_default;
 
-// src/app/modules/otp/route.ts
+// src/modules/otp/route.ts
 import { Router as Router2 } from "express";
 import { randomInt } from "crypto";
 import bcrypt2 from "bcryptjs";
-
-// src/app/core/utils/sendResponse.ts
-var sendResponse2 = (res, data) => {
-  res.status(data.statusCode).json({
-    status: data.success,
-    message: "Success",
-    data: data.data,
-    meta: data.meta
-  });
-};
-
-// src/app/modules/otp/route.ts
 var router2 = Router2();
 router2.post(
   "/request",
@@ -9978,7 +9976,7 @@ router2.post(
     });
     console.info(`[SRIMS DEMO OTP] User ${user.userId} / ${phoneRecord.phone}: ${code} (valid for 5 minutes)`);
     await addAuditLog(user.userId, "OTP_CHALLENGE_CREATED", "OTP_Challenges", challenge.otpId);
-    sendResponse2(res, {
+    sendResponse(res, {
       statusCode: 200,
       success: true,
       data: { message: "Demo OTP generated. Check the server terminal; it is not sent by SMS in this development build." }
@@ -10026,7 +10024,7 @@ router2.post(
       data: { isActive: true }
     });
     await addAuditLog(user.userId, "OTP_CHALLENGE_VERIFIED", "OTP_Challenges", challenge.otpId);
-    sendResponse2(res, {
+    sendResponse(res, {
       statusCode: 200,
       success: true,
       data: { message: "Phone OTP verification completed. Your account is now active." }
@@ -10035,7 +10033,7 @@ router2.post(
 );
 var route_default2 = router2;
 
-// src/app/modules/profile/route.ts
+// src/modules/profile/route.ts
 import { Router as Router3 } from "express";
 var router3 = Router3();
 router3.get(
@@ -10070,7 +10068,7 @@ router3.get(
     });
     const phoneVerified = latestOtp && latestOtp.phone === userRecord.phone ? latestOtp.status : "NOT_STARTED";
     const phoneVerifiedAt = latestOtp && latestOtp.phone === userRecord.phone ? latestOtp.verifiedAt : null;
-    sendResponse2(res, {
+    sendResponse(res, {
       statusCode: 200,
       success: true,
       data: {
@@ -10132,7 +10130,7 @@ router3.patch(
         }
       });
     });
-    sendResponse2(res, {
+    sendResponse(res, {
       statusCode: 200,
       success: true,
       data: { message: "Profile updated." }
@@ -10141,7 +10139,7 @@ router3.patch(
 );
 var route_default3 = router3;
 
-// src/app/modules/resources/route.ts
+// src/modules/resources/route.ts
 import { Router as Router4 } from "express";
 var router4 = Router4();
 async function getProfileId(role, userId) {
@@ -10302,7 +10300,7 @@ router4.get(
       default:
         throw new AppError("Unknown resource type.", 404);
     }
-    sendResponse2(res, { statusCode: 200, success: true, data });
+    sendResponse(res, { statusCode: 200, success: true, data });
   })
 );
 router4.post(
@@ -10333,7 +10331,7 @@ router4.post(
         return p2.propertyId;
       });
       await prisma.auditLog.create({ data: { userId: user.userId, action: "PROPERTY_REGISTERED", entityType: "Properties", entityId: propertyId } });
-      return sendResponse2(res, { statusCode: 201, success: true, data: { message: "Property submitted.", id: Number(propertyId) } });
+      return sendResponse(res, { statusCode: 201, success: true, data: { message: "Property submitted.", id: Number(propertyId) } });
     }
     if (type === "units") {
       if (user.role !== "LANDLORD") throw new AppError("Only landlords can add units.", 403);
@@ -10353,7 +10351,7 @@ router4.post(
         }
       });
       await prisma.auditLog.create({ data: { userId: user.userId, action: "UNIT_CREATED", entityType: "Units", entityId: u2.unitId } });
-      return sendResponse2(res, { statusCode: 201, success: true, data: { message: "Unit added.", id: Number(u2.unitId) } });
+      return sendResponse(res, { statusCode: 201, success: true, data: { message: "Unit added.", id: Number(u2.unitId) } });
     }
     if (type === "tenancies") {
       if (user.role !== "LANDLORD") throw new AppError("Only landlords can create tenancies.", 403);
@@ -10393,7 +10391,7 @@ router4.post(
         return tenancy.tenancyId;
       });
       await prisma.auditLog.create({ data: { userId: user.userId, action: "TENANCY_CREATED", entityType: "Tenancies", entityId: outcome } });
-      return sendResponse2(res, { statusCode: 201, success: true, data: { message: "Tenancy created.", id: Number(outcome) } });
+      return sendResponse(res, { statusCode: 201, success: true, data: { message: "Tenancy created.", id: Number(outcome) } });
     }
     if (type === "payments") {
       if (user.role !== "LANDLORD") throw new AppError("Only landlords can record payments.", 403);
@@ -10410,7 +10408,7 @@ router4.post(
         }
       });
       await prisma.auditLog.create({ data: { userId: user.userId, action: "RENT_PAYMENT_RECORDED", entityType: "Rent_Payments", entityId: p2.paymentId } });
-      return sendResponse2(res, { statusCode: 201, success: true, data: { message: "Payment recorded.", id: Number(p2.paymentId) } });
+      return sendResponse(res, { statusCode: 201, success: true, data: { message: "Payment recorded.", id: Number(p2.paymentId) } });
     }
     if (type === "utility-bills") {
       if (user.role !== "LANDLORD") throw new AppError("Only landlords can add utility bills.", 403);
@@ -10425,7 +10423,7 @@ router4.post(
         }
       });
       await prisma.auditLog.create({ data: { userId: user.userId, action: "UTILITY_BILL_CREATED", entityType: "Utility_Bills", entityId: b2.billId } });
-      return sendResponse2(res, { statusCode: 201, success: true, data: { message: "Utility bill saved.", id: Number(b2.billId) } });
+      return sendResponse(res, { statusCode: 201, success: true, data: { message: "Utility bill saved.", id: Number(b2.billId) } });
     }
     if (type === "complaints") {
       if (user.role !== "TENANT") throw new AppError("Only tenants can submit complaints.", 403);
@@ -10438,7 +10436,7 @@ router4.post(
         }
       });
       await prisma.auditLog.create({ data: { userId: user.userId, action: "COMPLAINT_SUBMITTED", entityType: "Complaints", entityId: c.complaintId } });
-      return sendResponse2(res, { statusCode: 201, success: true, data: { message: "Complaint submitted.", id: Number(c.complaintId) } });
+      return sendResponse(res, { statusCode: 201, success: true, data: { message: "Complaint submitted.", id: Number(c.complaintId) } });
     }
     throw new AppError("Unsupported resource creation.", 400);
   })
@@ -10462,7 +10460,7 @@ router4.patch(
         }
       });
       await prisma.auditLog.create({ data: { userId: user.userId, action: "COMPLAINT_STATUS_UPDATED", entityType: "Complaints", entityId: id } });
-      return sendResponse2(res, { statusCode: 200, success: true, data: { message: "Complaint updated." } });
+      return sendResponse(res, { statusCode: 200, success: true, data: { message: "Complaint updated." } });
     }
     if (type === "payments") {
       if (user.role !== "LANDLORD") throw new AppError("Only landlords can update payments.", 403);
@@ -10475,14 +10473,14 @@ router4.patch(
         }
       });
       await prisma.auditLog.create({ data: { userId: user.userId, action: "RENT_PAYMENT_STATUS_UPDATED", entityType: "Rent_Payments", entityId: id } });
-      return sendResponse2(res, { statusCode: 200, success: true, data: { message: "Payment status updated." } });
+      return sendResponse(res, { statusCode: 200, success: true, data: { message: "Payment status updated." } });
     }
     throw new AppError("Unsupported resource update.", 400);
   })
 );
 var route_default4 = router4;
 
-// src/app/modules/routes.ts
+// src/app/routes.ts
 var router5 = Router5();
 router5.use("/auth", route_default);
 router5.use("/otp", route_default2);
@@ -10536,7 +10534,6 @@ var notFound = (req, res, next) => {
 };
 
 // src/app/app.ts
-dotenv.config();
 var app = express();
 var server = createServer(app);
 app.use(cors());
@@ -10546,10 +10543,10 @@ app.use(cookieParser());
 app.use(router5);
 app.use(notFound);
 app.use(errorHandler);
-var PORT = process.env.PORT || 5e3;
+var port = process.env.PORT || 5e3;
 if (process.env.NODE_ENV !== "test") {
-  server.listen(PORT, () => {
-    console.log(`SRIMS Express 5 server running on port ${PORT}`);
+  server.listen(port, () => {
+    console.log(`SRIMS Express server running on port ${port}`);
   });
 }
 var app_default = app;
