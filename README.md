@@ -165,7 +165,7 @@ Key database files:
 - `prisma/schema.prisma` — model and field mappings.
 - `prisma/migrations/20261123190000_init/migration.sql` — initial MySQL migration.
 - `prisma.config.js` — schema, migration, and datasource configuration.
-- `database/schema.sql` — standalone schema reference for manual inspection or import.
+
 
 The tenancy workflow preserves completed tenancy records. When creating a tenancy, the application checks for overlapping pending or active occupancy before assigning a unit.
 
